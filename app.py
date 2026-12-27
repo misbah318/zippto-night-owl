@@ -38,7 +38,6 @@ st.markdown(
         padding-bottom: 3rem;
     }
 
-    /* Individual metric cards */
     div[data-testid="stMetric"] {
         background: linear-gradient(145deg, #ffffff 0%, #f0faf3 100%);
         border: 1px solid #c8e8d1;
@@ -69,7 +68,6 @@ st.markdown(
         font-weight: 700;
     }
 
-    /* Large Night and Day cards */
     .st-key-night_card,
     .st-key-day_card {
         background: linear-gradient(145deg, #ffffff 0%, #effaf2 100%);
@@ -91,7 +89,6 @@ st.markdown(
         margin-bottom: 18px;
     }
 
-    /* Decision support card */
     .st-key-decision_panel {
         background: linear-gradient(145deg, #ffffff 0%, #f1faf3 100%);
         border: 1px solid #c5e5ce;
@@ -128,7 +125,6 @@ st.markdown(
 # Data loading
 # --------------------------------------------------
 
-
 @st.cache_data
 def load_orders():
     path = DATA / "orders_clean.csv.gz"
@@ -142,19 +138,44 @@ def load_orders():
 
     frame = pd.read_csv(path)
 
-    frame["ts"] = pd.to_datetime(frame["ts"], errors="raise")
+    frame["ts"] = pd.to_datetime(
+        frame["ts"],
+        errors="raise"
+    )
 
-    # Create date from timestamp if the column is missing.
     if "date" not in frame.columns:
         frame["date"] = frame["ts"].dt.normalize()
     else:
         frame["date"] = pd.to_datetime(
-            frame["date"], errors="raise"
+            frame["date"],
+            errors="raise"
         )
 
     frame["week"] = frame["week"].astype(str)
 
     return frame
+
+
+@st.cache_data
+def load_result(filename, index_col=0):
+    path = RESULTS / filename
+
+    if not path.exists():
+        return pd.DataFrame()
+
+    return pd.read_csv(path, index_col=index_col)
+
+
+def money(value):
+    return f"₹{value:,.2f}"
+
+
+def metric_row(items, columns=4):
+    cols = st.columns(columns)
+
+    for col, (label, value, help_text) in zip(cols, items):
+        col.metric(label, value, help=help_text)
+
 
 # --------------------------------------------------
 # Load main dataset
@@ -244,7 +265,6 @@ metric_row([
         "Average gross order value."
     ),
 ], 4)
-
 
 metric_row([
     (
