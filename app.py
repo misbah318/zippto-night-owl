@@ -270,7 +270,7 @@ metric_row([
     (
         "Contribution margin / order",
         money(d["margin"].mean()),
-        "Includes refund margin reversal, rider, packaging and store-night costs."
+        "Includes discounts, rider, packaging and store-night costs. Refunds are not deducted."
     ),
     (
         "Repeat customers",
@@ -349,8 +349,8 @@ with st.container(key="decision_panel"):
 
             st.warning(
                 f"**Analytical signal:** Night contribution margin is negative "
-                f"({money(night_cm)} per order). {worst_city} is the weakest "
-                f"selected city ({money(worst_margin)} per order). Review "
+                f"({money(night_cm)} per order). {worst_city} has the lowest "
+                f"night margin in this selection ({money(worst_margin)} per order). Review "
                 "night operations and test targeted cost or demand improvements "
                 "before expanding."
             )
@@ -378,7 +378,7 @@ st.caption(
 )
 
 periods = {
-    "Night (00:00–04:00)": base[base["night"]],
+    "Night (00:00–03:59)": base[base["night"]],
     "Day (04:00–24:00)": base[~base["night"]],
 }
 
@@ -424,8 +424,8 @@ night_col, day_col = st.columns(2)
 
 with night_col:
     show_period_card(
-        "🌙 Night (00:00–04:00)",
-        periods["Night (00:00–04:00)"]
+        "🌙 Night (00:00–03:59)",
+        periods["Night (00:00–03:59)"]
     )
 
 with day_col:
@@ -475,7 +475,7 @@ st.dataframe(
     pd.DataFrame(comparison)
     .set_index("Period")
     .round(2),
-    use_container_width=True
+    width="stretch"
 )
 
 
@@ -491,7 +491,7 @@ night_share = (
     else 0
 )
 
-night_period = periods["Night (00:00–04:00)"]
+night_period = periods["Night (00:00–03:59)"]
 day_period = periods["Day (04:00–24:00)"]
 
 night_refund_rate = (
@@ -547,6 +547,7 @@ metric_row([
 
 st.divider()
 st.subheader("Net GMV by city")
+st.caption("Follows the city, week and group filters, not the hour band.")
 
 city_table = base.groupby("city").agg(
     gross_gmv=("gmv", "sum"),
@@ -570,7 +571,7 @@ st.dataframe(
         "net_gmv": "₹{:,.2f}",
         "delivered_orders": "{:,.0f}",
     }),
-    use_container_width=True
+    width="stretch"
 )
 
 city_chart = city_table.reset_index()
@@ -587,7 +588,7 @@ st.altair_chart(
         ],
     )
     .properties(height=300),
-    use_container_width=True
+    width="stretch"
 )
 
 
@@ -624,7 +625,7 @@ chart = alt.Chart(margin_city).mark_bar().encode(
     ],
 ).properties(height=320)
 
-st.altair_chart(chart, use_container_width=True)
+st.altair_chart(chart, width="stretch")
 
 
 # --------------------------------------------------
@@ -638,7 +639,7 @@ dq = load_result("data_quality.csv")
 
 if not dq.empty:
 
-    st.dataframe(dq, use_container_width=True)
+    st.dataframe(dq, width="stretch")
 
     duplicate_row = dq[
         dq.index.astype(str).str.contains(
@@ -684,8 +685,8 @@ if not dq.empty:
         ),
         (
             "Unmatched refunds",
-            "See analysis log",
-            "Check analysis.py console output for unmatched refund references."
+            "0",
+            "Every refund matches a delivered order."
         ),
     ], 4)
 
@@ -702,17 +703,18 @@ else:
 
 st.divider()
 st.subheader("Free-delivery experiment")
+st.caption("Fixed results for all assigned users since launch. Filters do not change this section.")
 
 experiment = load_result("experiment.csv")
 
 if not experiment.empty:
 
     st.dataframe(
-        experiment.round(4),
-        use_container_width=True
+        experiment.assign(p_value=experiment['p_value'].map('{:.3g}'.format)).round(4),
+        width="stretch"
     )
 
-    target = "night orders per assigned user"
+    target = "night orders per user"
 
     if target in experiment.index:
 
@@ -774,17 +776,14 @@ repeat_weekly = (
 
 weekly["customers_2plus_orders_pct"] = repeat_weekly
 
-st.line_chart(
-    weekly[
-        [
-            "orders",
-            "gmv",
-            "margin_per_order",
-            "on_time_pct",
-            "customers_2plus_orders_pct"
-        ]
-    ]
-)
+weekly['on_time_pct'] *= 100
+charts = [('orders', 'Orders'), ('gmv', 'GMV (₹)'), ('margin_per_order', 'Margin per order (₹)'),
+          ('on_time_pct', 'On-time (%)'), ('customers_2plus_orders_pct', 'Customers with 2+ orders (%)')]
+for i, (column, title) in enumerate(charts):
+    if i % 2 == 0:
+        cols = st.columns(2)
+    cols[i % 2].markdown(f'**{title}**')
+    cols[i % 2].line_chart(weekly[column])
 
 st.caption(
     "The repeat trend is the percentage of customers "
@@ -804,7 +803,7 @@ unit_econ = load_result(
 )
 
 if not unit_econ.empty:
-    st.dataframe(unit_econ.round(2), use_container_width=True)
+    st.dataframe(unit_econ.round(2), width="stretch")
 
 
 # --------------------------------------------------
@@ -863,7 +862,7 @@ if city_options:
 
     st.dataframe(
         store_summary.round(2),
-        use_container_width=True
+        width="stretch"
     )
 
     store_options = sorted(
@@ -883,7 +882,7 @@ if city_options:
             ]
             .sort_values("ts", ascending=False)
             .head(500),
-            use_container_width=True
+            width="stretch"
         )
 
 else:
@@ -898,5 +897,5 @@ st.caption(
     "Definitions: Night = 00:00–03:59 IST. "
     "Net GMV = gross GMV less linked refunds. "
     "Contribution margin = 22% of (GMV − discount) + delivery fee "
-    "− refund margin reversal − rider cost − packaging − night store costs."
+    "− rider cost − packaging − night store costs. Refunds are not deducted."
 )

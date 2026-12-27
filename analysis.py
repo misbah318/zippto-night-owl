@@ -43,15 +43,21 @@ ns = stores[stores.night_enabled]
 print('date range', o.ts.min(), o.ts.max(), 'nights', nights, 'night stores', len(ns), 'of', len(stores))
 print('night orders before launch', int((o.night & ~o.since).sum()), '| night orders at non-night stores', int((o.night & o.since & ~o.store_id.isin(ns.store_id)).sum()))
 store_cost = cost['night_store_cost_per_store_per_night_inr']
-# store cost: each city-week's cost (empty store-nights included) spread over that city-week's night orders
 days = pd.Series(pd.date_range(LAUNCH, periods=nights))
 wk = (days - pd.to_timedelta(days.dt.dayofweek, unit='D')).dt.date.value_counts()
-pool = {(c,w): k*d_*store_cost for c,k in ns.city.value_counts().items() for w,d_ in wk.items()}
+# store cost: Rs 2300 per store-night, spread over that store-night's night orders
 mask = o.night & o.since
-size = o[mask].groupby(['city','week']).size()
-assert set(pool) <= set(size.index)
+day_key = o.ts.dt.normalize()
+size = o[mask].groupby([o.store_id[mask], day_key[mask]]).size()
+empty = len(ns)*nights - len(size)
+print('empty store-nights', empty)
 o['store_cost'] = 0.0
-o.loc[mask,'store_cost'] = [pool[k]/size[k] for k in zip(o[mask].city, o[mask].week)]
+o.loc[mask,'store_cost'] = store_cost / o[mask].groupby([o.store_id[mask], day_key[mask]]).order_id.transform('size')
+if empty:  # cost of store-nights with no orders is spread over the same store's night orders
+    idle = (nights - size.groupby(level=0).size()) * store_cost
+    n_orders = o[mask].groupby('store_id').size()
+    o.loc[mask,'store_cost'] += o.loc[mask,'store_id'].map(idle / n_orders)
+assert abs(o.store_cost.sum() - len(ns)*nights*store_cost) < 1
 o['margin'] = o.revenue - o.rider_cost - o.packaging - o.store_cost
 ex = pd.read_csv('data/experiment_assignment.csv')
 o = o.merge(ex[['customer_id','experiment_group']], on='customer_id', how='left')

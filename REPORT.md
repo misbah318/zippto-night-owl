@@ -99,6 +99,7 @@ Setup for queries: `o` = cleaned delivered orders, `s = o[o.ts >= "2026-09-28"]`
 
 ## Method and caveats
 - Margin = 22% of (GMV − discount) + delivery fee − rider − packaging − night store cost. Store cost: 16 night stores × 56 nights × ₹2,300, including empty store-nights.
+- All experiment margins exclude fixed night store cost.
 - Refunds are not deducted from margin (the cost sheet's definition). Reversing their 22% margin gives −₹24.36 night and ₹94.88 day.
 - Randomisation: 21,098 vs 20,902 users (SRM p=0.34), city mix p=0.49, pre-launch orders and GMV balanced.
 - Tests are Welch t-tests with 95% normal CIs, one row per assigned user (AOV and margin per order: per converting user, so they describe self-selected users).
