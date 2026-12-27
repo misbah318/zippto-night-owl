@@ -29,11 +29,13 @@ Stop free night delivery. Close night service in Hyderabad and Gurugram. Test Be
 ## Dashboard
 
 ### Overview
-![Dashboard overview](screenshots/overview.png)
+<img width="1917" height="1023" alt="image" src="https://github.com/user-attachments/assets/7674fadc-f56d-4a9f-8988-5745bb1f07f0" />
+
 Headline orders, GMV, order value, margin, repeat rate and on-time delivery, with filters on the left.
 
 ### Night vs day
-![Night vs day](screenshots/night-vs-day.png)
+<img width="1520" height="907" alt="image" src="https://github.com/user-attachments/assets/08a45bc2-cd0b-44e9-9f97-274b18c5c48e" />
+
 Night orders lose money, while day orders are profitable.
 Night delivery is more often on time, but its refund rate is higher.
 
@@ -42,17 +44,20 @@ Same filters in both: week of 19 October, control group (no free delivery), 16�
 The cards show 16–20 orders; Decision support shows night orders and ignores the hour band.
 
 #### Mumbai
-![Mumbai dashboard](screenshots/mumbai.png)
+<img width="1917" height="1025" alt="Screenshot 2026-12-27 213343" src="https://github.com/user-attachments/assets/d03d36e6-a380-481a-980f-af30ce50667b" />
+
 Night margin in this selection is ₹0.05 per order, which is only break-even.
 Across all groups since launch, Mumbai loses ₹9.41 per night order.
 
 #### Gurugram
-![Gurugram dashboard](screenshots/gurugram.png)
+<img width="1915" height="1078" alt="Screenshot 2026-12-27 205119" src="https://github.com/user-attachments/assets/dd9b8f78-c105-4d54-bc8a-42f8781870b0" />
+
 Night margin in this selection is −₹39.04 per order, clearly worse than Mumbai.
 Across all groups since launch, Gurugram loses ₹50.66 per night order.
 
 ### Free-delivery experiment
-![Free-delivery experiment](screenshots/experiment.png)
+<img width="1911" height="1077" alt="image" src="https://github.com/user-attachments/assets/7773e7a7-a703-45bf-9339-05add5f52b9f" />
+
 Free delivery increased night orders per user compared with the control group.
 The weekly lift faded, which suggests a novelty effect.
 
