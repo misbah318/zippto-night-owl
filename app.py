@@ -128,6 +128,7 @@ st.markdown(
 # Data loading
 # --------------------------------------------------
 
+
 @st.cache_data
 def load_orders():
     path = DATA / "orders_clean.csv.gz"
@@ -142,35 +143,18 @@ def load_orders():
     frame = pd.read_csv(path)
 
     frame["ts"] = pd.to_datetime(frame["ts"], errors="raise")
+
+    # Create date from timestamp if the column is missing.
     if "date" not in frame.columns:
-    frame["date"] = pd.to_datetime(frame["ts"], errors="raise").dt.normalize()
-else:
-    frame["date"] = pd.to_datetime(frame["date"], errors="raise")
+        frame["date"] = frame["ts"].dt.normalize()
+    else:
+        frame["date"] = pd.to_datetime(
+            frame["date"], errors="raise"
+        )
+
     frame["week"] = frame["week"].astype(str)
 
     return frame
-
-
-@st.cache_data
-def load_result(filename, index_col=0):
-    path = RESULTS / filename
-
-    if not path.exists():
-        return pd.DataFrame()
-
-    return pd.read_csv(path, index_col=index_col)
-
-
-def money(value):
-    return f"₹{value:,.2f}"
-
-
-def metric_row(items, columns=4):
-    cols = st.columns(columns)
-
-    for col, (label, value, help_text) in zip(cols, items):
-        col.metric(label, value, help=help_text)
-
 
 # --------------------------------------------------
 # Load main dataset
