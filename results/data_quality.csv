@@ -1,0 +1,7 @@
+issue,rows_affected,fix,rows_before,rows_after
+UTC timestamps mixed with IST,102224,add 5h30m,340249,340249
+City spellings,102359,map to 4 names,340249,340249
+Duplicate rows,3702,keep one row per order_id,340249,336547
+Test orders,900,drop is_test,336547,335647
+Refunds stored as negative rows,10005,move to a refund column on the original order,335647,325642
+Cancelled orders,8661,keep delivered only,325642,316981

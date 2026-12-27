@@ -1,0 +1,13 @@
+,answer
+Q1 delivered orders,316981
+Q2 city ranking,"Bengaluru 32,123,772, Mumbai 29,164,027, Gurugram 17,017,373, Hyderabad 16,815,853"
+Q3 night share %,16.89
+Q4 AOV night / day,475.08 / 575.30
+Q5 on-time % night / day,80.31 / 66.58
+Q6 CM per order night / day,-21.52 / 97.17
+Q7 worst city,Hyderabad (-52.14)
+Q8 night repeat %,85.72
+Q9 refund rate % night / day,2.72 / 1.81
+Q10 duplicates removed,3702
+Q11 raw UTC rows,102224
+"Q12 night orders/user free, control, lift","0.7467, 0.6501, 14.85%"
