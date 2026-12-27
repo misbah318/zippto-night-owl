@@ -68,6 +68,17 @@ The weekly lift faded, which suggests a novelty effect.
 - Linked refund rows to their original orders
 
 Result: 316,981 delivered orders.
+## Running SQL Queries
+sqlite3 :memory: <<'EOF'
+.mode csv
+.import data/orders.csv orders
+.import data/customers.csv customers
+.import data/stores.csv stores
+.import data/experiment_assignment.csv experiment_assignment
+.import data/cost_rider_by_hour.csv cost_rider_by_hour
+.read sql/zippto_analysis.sql
+EOF
+
 
 ## Method
 Margin = 22% of (GMV − discount) + delivery fee − rider cost − packaging − night store cost.  
