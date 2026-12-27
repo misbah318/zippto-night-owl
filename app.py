@@ -817,55 +817,77 @@ city_options = sorted(
     d["city"].dropna().unique()
 )
 
-selected_city = st.selectbox(
-    "City for drilldown",
-    city_options
-)
+if city_options:
 
-city_orders = d[
-    d["city"] == selected_city
-].copy()
-
-store_summary = city_orders.groupby("store_id").agg(
-    orders=("order_id", "size"),
-    gross_gmv=("gmv", "sum"),
-    refunds=("refund", "sum"),
-    cm_per_order=("margin_store_level", "mean"),
-)
-
-store_summary["net_gmv"] = (
-    store_summary["gross_gmv"] - store_summary["refunds"]
-)
-
-st.caption(
-    "Store CM/order uses that store's own ₹2,300 store-night costs; "
-    "empty-store-night overhead is separately included in city/company totals."
-)
-
-st.dataframe(
-    store_summary.round(2),
-    use_container_width=True
-)
-
-store_options = sorted(
-    city_orders["store_id"].astype(str).unique()
-)
-
-if store_options:
-
-    selected_store = st.selectbox(
-        "Store",
-        store_options
+    selected_city = st.selectbox(
+        "City for drilldown",
+        city_options
     )
+
+    city_orders = d[
+        d["city"] == selected_city
+    ].copy()
+
+    store_aggregations = {
+        "orders": ("order_id", "size"),
+        "gross_gmv": ("gmv", "sum"),
+        "refunds": ("refund", "sum"),
+    }
+
+    has_store_margin = "margin_store_level" in city_orders.columns
+
+    if has_store_margin:
+        store_aggregations["cm_per_order"] = (
+            "margin_store_level", "mean"
+        )
+
+    store_summary = city_orders.groupby("store_id").agg(
+        **store_aggregations
+    )
+
+    store_summary["net_gmv"] = (
+        store_summary["gross_gmv"] - store_summary["refunds"]
+    )
+
+    st.caption(
+        "Store CM/order is displayed only when the cleaned dataset "
+        "contains a calculated store-level contribution margin."
+    )
+
+    if not has_store_margin:
+        st.info(
+            "Store-level contribution margin is unavailable because "
+            "margin_store_level is missing from the cleaned dataset. "
+            "No estimated or substitute value is displayed."
+        )
 
     st.dataframe(
-        city_orders[
-            city_orders["store_id"].astype(str) == selected_store
-        ]
-        .sort_values("ts", ascending=False)
-        .head(500),
+        store_summary.round(2),
         use_container_width=True
     )
+
+    store_options = sorted(
+        city_orders["store_id"].astype(str).unique()
+    )
+
+    if store_options:
+
+        selected_store = st.selectbox(
+            "Store",
+            store_options
+        )
+
+        st.dataframe(
+            city_orders[
+                city_orders["store_id"].astype(str) == selected_store
+            ]
+            .sort_values("ts", ascending=False)
+            .head(500),
+            use_container_width=True
+        )
+
+else:
+    st.info("No stores are available for the current selection.")
 
 
 # --------------------------------------------------
