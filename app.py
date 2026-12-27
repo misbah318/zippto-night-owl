@@ -142,6 +142,9 @@ def load_orders():
     frame = pd.read_csv(path)
 
     frame["ts"] = pd.to_datetime(frame["ts"], errors="raise")
+    if "date" not in frame.columns:
+    frame["date"] = pd.to_datetime(frame["ts"], errors="raise").dt.normalize()
+else:
     frame["date"] = pd.to_datetime(frame["date"], errors="raise")
     frame["week"] = frame["week"].astype(str)
 
