@@ -6,5 +6,4 @@ Is midnight–4 AM delivery worth it? See [CFO_MEMO.md](CFO_MEMO.md) and [REPORT
     python analysis.py        # cleans data, writes results/
     python make_report.py     # rebuilds REPORT.md
     streamlit run app.py      # dashboard
-
-Live dashboard: add your Streamlit link here.
+Live dashboard: https://zippto-night-owl-m.streamlit.app
